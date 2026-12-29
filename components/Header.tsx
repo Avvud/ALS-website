@@ -44,7 +44,7 @@ export default function Header() {
             <Link key={s.slug} href={`/${s.slug}`} aria-current={path === `/${s.slug}` ? "page" : undefined} onClick={() => setOpen(false)}>{s.name}</Link>
           ))}
           <Link href="/#projects" onClick={() => setOpen(false)}>Projects</Link>
-          <a className="menu-side" href={contact.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
+          <a className="menu-side menu-wa" href={contact.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
           <a className="menu-side" href={contact.tel}>{contact.phoneLabel}</a>
           <a className="menu-quote" href="#contact" onClick={() => setOpen(false)}>Request a quote</a>
         </nav>

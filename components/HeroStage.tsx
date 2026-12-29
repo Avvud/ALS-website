@@ -49,7 +49,7 @@ export default function HeroStage() {
             <p>Waterproofing, scaffolding, roofing and renovation by one contractor.</p>
             <div className="actions">
               <a className="btn btn-hi" href="#contact">Request a quote</a>
-              <a className="btn btn-line in-dock" href={contact.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
+              <a className="btn btn-white in-dock" href={contact.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
               <a className="btn btn-line in-dock" href={contact.tel}>Call</a>
             </div>
           </div>

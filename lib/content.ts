@@ -51,7 +51,7 @@ export const services: Service[] = [
       {
         title: "Roof",
         text: "Torch-on membrane, liquid-applied waterproofing, ridge, hip and valley gutter treatment, flashing repairs and sealing around roof penetrations and solar panel mounts. We find and rectify defective joints, cracks and deteriorated sealants.",
-        photo: p("flat-roof", "Waterproofed concrete roof with sealed solar mounting points"),
+        photo: p("flat-roof-membrane", "Finished waterproofed flat roof with the city behind it"),
       },
       {
         title: "External wall and façade",
@@ -258,18 +258,18 @@ const g = (name: string, alt: string, service: string, w: number, h: number): Pr
 });
 
 export const projects: Project[] = [
-  g("flat-roof-membrane", "Flat roof waterproofing", "waterproofing", 1600, 1200),
-  g("roof-steelwork", "Roof steelwork", "roofing-works", 1284, 1706),
-  g("toilet-cubicles", "Toilet renovation", "reno-work", 942, 1600),
-  g("washroom", "Washroom refurbishment", "reno-work", 1200, 1482),
   g("scaffold-facade", "Façade scaffolding", "scaffolding", 651, 1448),
+  g("roof-steelwork", "Roof steelwork", "roofing-works", 1284, 1706),
   g("facade-joints", "Façade joint resealing", "waterproofing", 1600, 1113),
+  g("toilet-cubicles", "Toilet renovation", "reno-work", 942, 1600),
+  g("glass-roof-above", "Glass roof installation", "roofing-works", 2048, 1536),
   g("entrance-canopy", "Entrance canopy", "roofing-works", 1600, 1200),
   g("wall-painting", "External wall painting", "reno-work", 1280, 963),
-  g("glass-roof-above", "Glass roof installation", "roofing-works", 2048, 1536),
   g("scaffold-canopy", "Scaffolding to a commercial building", "scaffolding", 1600, 720),
+  g("flat-roof-membrane", "Flat roof waterproofing", "waterproofing", 1600, 1200),
   g("steel-pergola", "Steel canopy framework", "roofing-works", 1600, 736),
   g("swimming-pool", "Swimming pool", "waterproofing", 1204, 1600),
+  g("washroom", "Washroom refurbishment", "reno-work", 1200, 1482),
   g("metal-roof", "Metal roofing", "roofing-works", 1200, 1600),
   g("scaffold-tower", "Scaffolding to roof level", "scaffolding", 1200, 1600),
 ];

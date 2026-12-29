@@ -73,18 +73,20 @@ export default function BuildStage() {
                 <h2>{c.title}</h2>
                 <p>{c.text}</p>
                 {c.slug && <Link className="btn btn-hi" href={`/${c.slug}`}>See {c.name.toLowerCase()}</Link>}
-                {c.key === "done" && <div className="actions"><a className="btn btn-hi" href="#contact">Request a quote</a><a className="btn btn-line" href={contact.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a></div>}
+                {c.key === "done" && <div className="actions"><a className="btn btn-hi" href="#contact">Request a quote</a><a className="btn btn-white" href={contact.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a></div>}
               </article>
             ))}
           </div>
           <div className="build-tools">
             <nav ref={bar} className="lift" aria-label="Stages of the job">
-              {chapters.map((c, i) => <button key={c.key} aria-current={i === at ? "step" : undefined} onClick={() => go(i)}><i />{c.name}</button>)}
+              {chapters.map((c, i) => <button key={c.key} aria-current={i === at ? "step" : undefined} onClick={() => go(i)}>{c.name}</button>)}
             </nav>
             {state === "live" && (
               <div className="scene-tools">
                 <span>Drag to look around</span>
-                <button aria-pressed={rain} onClick={() => { api.current?.setRain(!rain); setRain(!rain); }}>{rain ? "Stop the rain" : "Start the rain"}</button>
+                <button className="turn" aria-label="Look from the left" onClick={() => api.current?.turn(-0.12)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6" /></svg></button>
+                <button className="turn" aria-label="Look from the right" onClick={() => api.current?.turn(0.12)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg></button>
+                <button className="rain" onClick={() => { api.current?.setRain(!rain); setRain(!rain); }}>{rain ? "Stop the rain" : "Start the rain"}</button>
               </div>
             )}
           </div>

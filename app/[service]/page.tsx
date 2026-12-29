@@ -36,7 +36,7 @@ export default async function ServicePage({ params }: Props) {
             <p>{s.summary}</p>
             <div className="actions">
               <a className="btn btn-hi" href="#contact">Request a quote</a>
-              <a className="btn btn-line in-dock" href={contact.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
+              <a className="btn btn-white in-dock" href={contact.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
               <a className="btn btn-line in-dock" href={contact.tel}>Call</a>
             </div>
           </div>
@@ -44,7 +44,7 @@ export default async function ServicePage({ params }: Props) {
       </section>
       <Approvals />
       <section className="section wrap intro"><p className="lead">{s.intro}</p></section>
-      <Explorer title={s.itemsTitle} items={s.items} service={s.slug} />
+      <Explorer service={s.slug} />
       <Process title={s.processTitle} steps={s.process} ordered={s.slug !== "waterproofing"} />
       <Gallery only={s.slug} title={`${s.name} projects`} />
       <nav className="others wrap" aria-label="Other services">

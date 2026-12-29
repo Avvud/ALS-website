@@ -126,17 +126,22 @@ export function createBuildScene(host: HTMLElement, reduced: boolean): BuildScen
   ];
   const bulk: Box[] = [[MAIN.x + 2.1, TOP + 1.05, -1.7, 2.6, 2.1, 2.2]];
   const newClip = new THREE.Plane(V(0, 1, 0), 0), oldClip = new THREE.Plane(V(0, -1, 0), 0);
-  const worn = mat({ color: "#8d8a83", roughness: 1, clippingPlanes: [oldClip] }), fresh = mat({ color: "#e9ebe9", roughness: 0.8, clippingPlanes: [newClip] });
-  const wornTrim = mat({ color: "#6f6c66", roughness: 1, clippingPlanes: [oldClip] }), freshTrim = mat({ color: "#2b3d55", clippingPlanes: [newClip] });
+  const worn = mat({ color: "#8d8a83", roughness: 1, clippingPlanes: [oldClip], clipShadows: true }), fresh = mat({ color: "#e9ebe9", roughness: 0.8, clippingPlanes: [newClip], clipShadows: true });
+  const wornTrim = mat({ color: "#6f6c66", roughness: 1, clippingPlanes: [oldClip], clipShadows: true }), freshTrim = mat({ color: "#2b3d55", clippingPlanes: [newClip], clipShadows: true });
   const skin = [...wall, ...parapet, ...bulk];
   boxes(skin, worn, world, 0.24);
   boxes(skin, fresh);
   boxes(trim, wornTrim, world, 0.3);
   boxes(trim, freshTrim);
   boxes(frame, mat({ color: "#20262c", metalness: 0.5, roughness: 0.45 }));
-  const pane = mat({ color: "#1b2a36", metalness: 0.75, roughness: 0.14, emissive: "#ffc979", emissiveIntensity: 0 });
-  pane.envMapIntensity = 2.4;
-  boxes(glass, pane).castShadow = false;
+  // Rooms light up unevenly at handover, as they would in use.
+  const pane = () => mat({ color: "#1b2a36", metalness: 0.75, roughness: 0.14, emissive: "#ffc979", emissiveIntensity: 0 });
+  const rooms = [1, 0.4, 0.05].map((glow, g) => {
+    const m = pane();
+    m.envMapIntensity = 2.4;
+    boxes(glass.filter((_, i) => [0, 1, 0, 2, 0, 1, 2, 0, 1][(i * 5) % 9] === g), m).castShadow = false;
+    return { m, glow };
+  });
   boxes([[MAIN.x, TOP / 2, 0, MAIN.w - 0.5, TOP - 0.1, MAIN.d - 0.5], [WING.x, WING.floors * F / 2, 0, WING.w - 0.5, WING.floors * F - 0.1, WING.d - 0.5]], mat({ color: "#171c21" })).castShadow = false;
 
   // Water marks below sills and parapet on the worn skin
@@ -166,7 +171,7 @@ export function createBuildScene(host: HTMLElement, reduced: boolean): BuildScen
   const rollClip = new THREE.Plane(V(-1, 0, 0), 0);
   const strips: Box[] = [];
   for (let i = 0; i < 7; i++) strips.push([MAIN.x, TOP + 0.13 + (i % 2) * 0.012, -hz + 0.5 + i, MAIN.w - 0.2, 0.05, 1.04]);
-  const memb = mat({ color: "#4f7f69", roughness: 0.62, clippingPlanes: [rollClip] });
+  const memb = mat({ color: "#4f7f69", roughness: 0.62, clippingPlanes: [rollClip], clipShadows: true });
   boxes(strips, memb, world, 0.12);
   boxes([[MAIN.x, TOP + 0.36, hz - 0.13, MAIN.w - 0.2, 0.46, 0.05], [MAIN.x, TOP + 0.36, -hz + 0.13, MAIN.w - 0.2, 0.46, 0.05]], memb);
   const roll = new THREE.Mesh(tube, mat({ color: "#3d6453" }));
@@ -189,7 +194,7 @@ export function createBuildScene(host: HTMLElement, reduced: boolean): BuildScen
   const layTiles = (p: number) => {
     tiles.forEach((t, i) => {
       const k = ease((p - t.at * 0.86) / 0.14);
-      tileMesh.setMatrixAt(i, m4.compose(v.set(t.x, t.y + (1 - k) * 3.2, t.z), q.setFromEuler(eu.set(0, 0, -t.d * (slope - 0.05))), k < 0.01 ? s3.setScalar(0) : s3.set((run / rows) * 1.22, 0.07, ((WING.d + 0.4) / cols) * 0.94)));
+      tileMesh.setMatrixAt(i, m4.compose(v.set(t.x, t.y + (1 - k) * 0.6, t.z), q.setFromEuler(eu.set(0, 0, -t.d * (slope - 0.05))), k < 0.01 ? s3.setScalar(0) : s3.set((run / rows) * 1.22, 0.07, ((WING.d + 0.4) / cols) * 0.94)));
     });
     tileMesh.instanceMatrix.needsUpdate = true;
     ridge.visible = p > 0.97;
@@ -197,8 +202,8 @@ export function createBuildScene(host: HTMLElement, reduced: boolean): BuildScen
 
   // Scaffold around the front and right faces
   const scafClip = new THREE.Plane(V(0, -1, 0), 0);
-  const steel = mat({ color: "#aeb6bd", metalness: 0.75, roughness: 0.38, clippingPlanes: [scafClip] });
-  const boards = mat({ color: "#8d4a38", roughness: 0.9, clippingPlanes: [scafClip] });
+  const steel = mat({ color: "#aeb6bd", metalness: 0.75, roughness: 0.38, clippingPlanes: [scafClip], clipShadows: true });
+  const boards = mat({ color: "#8d4a38", roughness: 0.9, clippingPlanes: [scafClip], clipShadows: true });
   const pole: [THREE.Vector3, THREE.Vector3, number][] = [], deck: Box[] = [];
   const LIFT = 1.95, H = TOP + 1.9;
   const face = (ox: number, oz: number, ux: number, uz: number, nx: number, nz: number, len: number, height: number) => {
@@ -223,7 +228,7 @@ export function createBuildScene(host: HTMLElement, reduced: boolean): BuildScen
 
   // Tower crane
   const crane = new THREE.Group(), jib = new THREE.Group(), yellow = mat({ color: "#e0a21a", roughness: 0.55, metalness: 0.25 });
-  crane.position.set(-9.5, 0, -7.5);
+  crane.position.set(-3.5, 0, -7.5);
   const lattice = (len: number, w: number, st: number, make: (a: number, b: number, c: number) => THREE.Vector3) => {
     const out: [THREE.Vector3, THREE.Vector3, number][] = [], c = [[-w, -w], [w, -w], [w, w], [-w, w]];
     c.forEach(([a, b]) => out.push([make(0, a, b), make(len, a, b), 0.075]));
@@ -237,7 +242,7 @@ export function createBuildScene(host: HTMLElement, reduced: boolean): BuildScen
   boxes([[-5.2, -0.5, 0, 1.6, 1.7, 1.3]], mat({ color: "#767b7f" }), jib);
   boxes([[0.9, -0.2, 0.9, 1.1, 1.3, 1]], mat({ color: "#d9dcdd" }), jib);
   const hook = new THREE.Group(), cable = new THREE.Mesh(tube, mat({ color: "#111" })), load = boxes([[0, -0.3, 0, 1.7, 0.09, 1.2], [0, 0, 0, 1.5, 0.5, 1]], mat({ color: "#a5543c" }), hook);
-  hook.position.x = 11.5; hook.add(cable); jib.add(hook); crane.add(jib); world.add(crane);
+  hook.position.x = 7.5; hook.add(cable); jib.add(hook); crane.add(jib); world.add(crane);
 
   // Rain
   const N = small() ? 700 : 1500, rp = new Float32Array(N * 6), re = new Float32Array(N * 2);
@@ -276,11 +281,11 @@ export function createBuildScene(host: HTMLElement, reduced: boolean): BuildScen
     roll.position.set(sweep, TOP + 0.4, 0);
     roll.visible = p > 1.42 && p < 2.28;
     puddle.opacity = 0.8 * (1 - span(p, 1.1, 1.6));
-    const tp = clamp((p - 2.4) / 0.85);
+    const tp = clamp((p - 2.3) / 0.6);
     if (tp !== laid) { layTiles(tp); laid = tp; }
     const line = (TOP + 2.4) * (1 - span(p, 3.4, 4.25)) - 0.1;
     newClip.constant = -line; oldClip.constant = line;
-    pane.emissiveIntensity = span(p, 4.5, 5) * 0.85;
+    rooms.forEach((r) => { r.m.emissiveIntensity = span(p, 4.5, 5) * 0.85 * r.glow; });
     const day = span(p, 0.6, 4.2);
     (scene.background as THREE.Color).lerpColors(storm, clear, day);
     (scene.fog as THREE.Fog).color.copy(scene.background as THREE.Color);
@@ -291,21 +296,21 @@ export function createBuildScene(host: HTMLElement, reduced: boolean): BuildScen
     fog.near = dist + 4; fog.far = dist + 78;
     camera.position.set(tx + Math.sin(a) * dist, S[1], Math.cos(a) * dist);
     camera.lookAt(tx, S[3], 0);
-    const lift = span(p, 2.1, 2.7) * (1 - span(p, 3.1, 3.7));
-    jib.rotation.y = -0.15 - span(p, 0.4, 1.4) * 0.6 + span(p, 1.8, 2.6) * 0.42 - span(p, 3.3, 4.6) * 0.9;
+    const lift = span(p, 2.1, 2.5) * (1 - span(p, 2.95, 3.4));
+    jib.rotation.y = -0.15 - span(p, 0.4, 1.4) * 0.6 - span(p, 1.7, 2.4) * 0.85 + span(p, 3.2, 4.8) * 1.75;
     const drop = 2.4 + lift * 2.6;
     hook.position.y = -drop; cable.scale.set(0.025, drop, 0.025); cable.position.y = drop / 2;
-    load.visible = p > 1.9 && p < 3.3;
+    load.visible = p > 1.7 && p < 2.8;
   };
   const draw = (ms: number) => {
-    const dt = Math.min(0.05, (ms - last) / 1000 || 0);
+    const dt = clamp((ms - last) / 1000 || 0, 0, 0.05); // the first frame can be stamped before setActive ran
     last = ms;
     if (now < 0 || reduced) now = goal; else now += (goal - now) * (1 - Math.exp(-dt * 7));
     if (Math.abs(goal - now) < 0.0005) now = goal;
     yaw += spin; spin *= Math.exp(-dt * 5);
     apply(now);
     rainAmt += ((rainOn ? 1 : 0) - rainAmt) * (reduced ? 1 : 1 - Math.exp(-dt * 4));
-    rm.uniforms.a.value = 0.42 * rainAmt;
+    rm.uniforms.a.value = 0.42 * rainAmt * (1 - 0.6 * span(now, 4.3, 5));
     rain.visible = rainAmt > 0.01;
     if (!reduced) rm.uniforms.t.value += dt;
     renderer.render(scene, camera);
