@@ -1,0 +1,12 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.impeccable/review
+.env*
+# Local working files, not part of the site
+.claude
+skills-lock.json
+.impeccable
+assets-source
+PRODUCT.md
